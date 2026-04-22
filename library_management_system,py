@@ -1,0 +1,148 @@
+import json
+import os
+
+BOOKS_FILE = "books.json"
+ISSUED_FILE = "issued.json"
+
+# ------------------ FILE HANDLING ------------------
+
+def load_data(file):
+    if not os.path.exists(file):
+        return {}
+    with open(file, "r") as f:
+        return json.load(f)
+
+def save_data(file, data):
+    with open(file, "w") as f:
+        json.dump(data, f, indent=4)
+
+# ------------------ BOOK FUNCTIONS ------------------
+
+def add_book():
+    books = load_data(BOOKS_FILE)
+    book_id = input("Enter Book ID: ")
+    if book_id in books:
+        print("Book ID already exists!")
+        return
+
+    title = input("Enter Book Title: ")
+    author = input("Enter Author Name: ")
+
+    books[book_id] = {
+        "title": title,
+        "author": author,
+        "available": True
+    }
+
+    save_data(BOOKS_FILE, books)
+    print("Book added successfully!")
+
+def view_books():
+    books = load_data(BOOKS_FILE)
+    if not books:
+        print("No books available.")
+        return
+
+    print("\n--- Book List ---")
+    for bid, info in books.items():
+        status = "Available" if info["available"] else "Issued"
+        print(f"ID: {bid}, Title: {info['title']}, Author: {info['author']}, Status: {status}")
+
+def search_book():
+    books = load_data(BOOKS_FILE)
+    keyword = input("Enter title to search: ").lower()
+
+    found = False
+    for bid, info in books.items():
+        if keyword in info["title"].lower():
+            print(f"ID: {bid}, Title: {info['title']}, Author: {info['author']}")
+            found = True
+
+    if not found:
+        print("Book not found.")
+
+def delete_book():
+    books = load_data(BOOKS_FILE)
+    book_id = input("Enter Book ID to delete: ")
+
+    if book_id in books:
+        del books[book_id]
+        save_data(BOOKS_FILE, books)
+        print("Book deleted successfully!")
+    else:
+        print("Book not found.")
+
+# ------------------ ISSUE / RETURN ------------------
+
+def issue_book():
+    books = load_data(BOOKS_FILE)
+    issued = load_data(ISSUED_FILE)
+
+    book_id = input("Enter Book ID to issue: ")
+    user = input("Enter Student Name: ")
+
+    if book_id in books and books[book_id]["available"]:
+        books[book_id]["available"] = False
+        issued[book_id] = user
+
+        save_data(BOOKS_FILE, books)
+        save_data(ISSUED_FILE, issued)
+
+        print("Book issued successfully!")
+    else:
+        print("Book not available.")
+
+def return_book():
+    books = load_data(BOOKS_FILE)
+    issued = load_data(ISSUED_FILE)
+
+    book_id = input("Enter Book ID to return: ")
+
+    if book_id in issued:
+        books[book_id]["available"] = True
+        del issued[book_id]
+
+        save_data(BOOKS_FILE, books)
+        save_data(ISSUED_FILE, issued)
+
+        print("Book returned successfully!")
+    else:
+        print("Invalid Book ID.")
+
+# ------------------ MENU ------------------
+
+def menu():
+    while True:
+        print("\n===== Library Management System =====")
+        print("1. Add Book")
+        print("2. View Books")
+        print("3. Search Book")
+        print("4. Delete Book")
+        print("5. Issue Book")
+        print("6. Return Book")
+        print("7. Exit")
+
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+            add_book()
+        elif choice == "2":
+            view_books()
+        elif choice == "3":
+            search_book()
+        elif choice == "4":
+            delete_book()
+        elif choice == "5":
+            issue_book()
+        elif choice == "6":
+            return_book()
+        elif choice == "7":
+            print("Exiting... Thank you!")
+            break
+        else:
+            print("Invalid choice. Try again.")
+
+# ------------------ RUN ------------------
+
+if __name__ == "__main__":
+    menu()
